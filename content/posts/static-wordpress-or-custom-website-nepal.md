@@ -7,6 +7,8 @@ excerpt: "What static, WordPress, builder and custom-built websites actually are
 categoryId: "design"
 tags: ["static vs dynamic website", "wordpress", "custom website", "web design nepal", "website cost", "com.np domain"]
 readTime: "9 min"
+date: "Dec 16, 2026"
+published: true
 ---
 One of the first questions on almost every website call I take in Kathmandu is "How much for a dynamic website?" I understand why people ask it that way. Agencies here have sold "static" and "dynamic" packages for years, and since the dynamic one always costs more, it must be the better one.
 

@@ -121,6 +121,7 @@ export const COLLECTIONS: CollectionSpec[] = [
       { key: 'caseStudy', label: 'Full case study', kind: 'markdown', rows: 14, group: 'Story', help: 'Markdown. Used as the long-form body on the case study page.' },
 
       { key: 'services', label: 'Services delivered', kind: 'list', group: 'Details', help: 'One per line. Rendered as tags.' },
+      { key: 'agencies', label: 'Delivered through', kind: 'list', group: 'Details', help: 'One per line: "Limi Creatives" and/or "Nomor". Links to that company\'s site.' },
       { key: 'results', label: 'Results', kind: 'pairs', group: 'Details', help: 'One per line as "value | label", e.g. "+180% | organic traffic".' },
     ],
   },

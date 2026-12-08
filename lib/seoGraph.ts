@@ -1,6 +1,7 @@
 import { breadcrumbTrail, canonicalPath } from './routes.js';
 import { isoDate } from './dates.js';
 import { Faq, PortfolioData, SeoDefaults } from '../types.js';
+import { AGENCIES, findAgency } from './agencies.js';
 
 /**
  * The @id limicreatives.com already publishes on its own Organization node,
@@ -26,6 +27,13 @@ export const LIMI_ORG_SAME_AS = [
   'https://www.tiktok.com/@limicreatives',
 ];
 export const WEBSITE_ID = 'https://www.ashimkafle.com.np/#website';
+
+/**
+ * Nomor's Organization @id as nomor.tech publishes it (checked live
+ * 2026-12-08). Ashim helps run Nomor alongside Limi, so the Person works for
+ * both; unlike Limi he is not asserted as its founder.
+ */
+export const NOMOR_ORG_ID = AGENCIES.find((agency) => agency.name === 'Nomor')!.id;
 
 export const absolute = (siteUrl: string, value: string): string =>
   /^(https?:)?\/\//.test(value)
@@ -63,6 +71,8 @@ export interface GraphInput {
     image?: string;
     published?: string;
     tags?: string[];
+    /** Case studies: companies the work was delivered through. */
+    agencies?: string[];
   };
   /** Set for /services/:slug. */
   service?: { name: string; description: string };
@@ -113,7 +123,7 @@ export const buildGraph = ({
         },
       },
       knowsAbout: data.ticker,
-      worksFor: { '@id': LIMI_ORG_ID },
+      worksFor: [{ '@id': LIMI_ORG_ID }, { '@id': NOMOR_ORG_ID }],
       sameAs: data.social.map((link) => link.url).filter(Boolean),
     },
     {
@@ -127,6 +137,13 @@ export const buildGraph = ({
       logo: LIMI_ORG_LOGO,
       sameAs: LIMI_ORG_SAME_AS,
       founder: { '@id': PERSON_ID },
+    },
+    {
+      // Referenced, not redefined: nomor.tech owns this node's definition.
+      '@type': 'Organization',
+      '@id': NOMOR_ORG_ID,
+      name: 'Nomor',
+      url: 'https://nomor.tech',
     },
     {
       // The site itself. Google reads the WebSite node on the home page to
@@ -204,7 +221,16 @@ export const buildGraph = ({
             // Person.worksFor / Organization.founder, and nowhere else.
             publisher: { '@id': PERSON_ID },
           }
-        : { creator: { '@id': PERSON_ID } }),
+        : {
+            creator: { '@id': PERSON_ID },
+            provider: (() => {
+              const ids = (article.agencies ?? [])
+                .map((name) => findAgency(name)?.id)
+                .filter((id): id is string => Boolean(id))
+                .map((id) => ({ '@id': id }));
+              return ids.length ? ids : undefined;
+            })(),
+          }),
       keywords: article.tags?.length ? article.tags.join(', ') : undefined,
     });
   }

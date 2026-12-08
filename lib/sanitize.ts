@@ -89,6 +89,7 @@ const project = (item: Dirty): Project => {
     timeline: str(item.timeline),
     services: strings(item.services),
     liveUrl: str(item.liveUrl),
+    agencies: strings(item.agencies),
     featured: bool(item.featured),
   };
 };

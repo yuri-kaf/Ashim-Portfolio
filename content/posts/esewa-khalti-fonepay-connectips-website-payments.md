@@ -7,6 +7,8 @@ excerpt: "What eSewa, Khalti, Fonepay and ConnectIPS actually are, what each ask
 categoryId: "design"
 tags: ["payment gateway", "esewa", "khalti", "fonepay", "connectips", "checkout design", "e-commerce nepal"]
 readTime: "10 min"
+date: "Dec 16, 2026"
+published: true
 ---
 Almost every online-shop brief I get in Kathmandu has the same line near the bottom: "Payment: eSewa, Khalti." It's usually the last item on the list and the one that gets the least thought. Then the site launches, and the owner wonders why customers still message on Facebook asking for a QR.
 

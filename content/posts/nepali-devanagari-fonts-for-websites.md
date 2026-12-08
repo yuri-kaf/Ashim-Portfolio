@@ -7,6 +7,8 @@ excerpt: "Why Preeti breaks your website, which Devanagari web fonts to use, and
 categoryId: "design"
 tags: ["Nepali Font", "Devanagari Web Font", "Nepali Unicode Font", "Bilingual Website Nepal", "Web Design Nepal", "Typography"]
 readTime: "9 min"
+date: "Dec 9, 2026"
+published: true
 ---
 A lot of the Nepali-language websites I'm asked to look at have the same problem, and it's rarely the colours. The Nepali text is a picture, or it's typed in Preeti because that's what the print designer had, or it's proper Unicode set at exactly the same size and spacing as the English, so every ि and ु scrapes against the line above it. None of this shows up in a Figma mockup. All of it shows up on a phone.
 
@@ -40,7 +42,7 @@ Google Fonts has several Devanagari families released under the SIL Open Font Li
 
 Weights are as listed on Google Fonts at the time of writing.
 
-**Mukta** is a sensible default for interfaces. Seven weights cover headings, labels and body text without faking anything.
+**Mukta** is a sensible default for interfaces. Seven weights cover headings, labels and body text without faking anything. It is what I used for the Nepali text across the [NEPSE Labs](/works/nepse-labs) platform, where it sits next to an English interface face and a monospaced face for numbers.
 
 **Hind** is plainer and a little more conservative. It's comfortable in forms, tables and anything that needs to feel official.
 

@@ -35,6 +35,8 @@ export interface SeoProps {
   schemaType?: 'BlogPosting' | 'CreativeWork';
   publishedTime?: string;
   tags?: string[];
+  /** Companies a case study was delivered through; credited as provider. */
+  agencies?: string[];
   /** Set on a page that should emit FAQPage schema. */
   faqs?: Faq[];
   /** Set on /services/:slug to emit Service schema. */
@@ -110,6 +112,7 @@ const Seo: React.FC<SeoProps> = ({
   schemaType,
   publishedTime,
   tags,
+  agencies,
   faqs,
   service,
   noindex = false,
@@ -131,7 +134,7 @@ const Seo: React.FC<SeoProps> = ({
   // upsertJsonLd would tear down and rebuild the script tag) on every
   // render. Serialising their content into a primitive key sidesteps that:
   // the memo only recomputes when the actual content changes.
-  const tagsKey = tags?.join('|') ?? '';
+  const tagsKey = `${tags?.join('|') ?? ''}#${agencies?.join('|') ?? ''}`;
   const faqsKey = faqs ? JSON.stringify(faqs) : '';
   const serviceKey = service ? JSON.stringify(service) : '';
 
@@ -142,6 +145,7 @@ const Seo: React.FC<SeoProps> = ({
         image: ogImage,
         published: publishedTime,
         tags,
+        agencies,
       }
     : undefined;
 

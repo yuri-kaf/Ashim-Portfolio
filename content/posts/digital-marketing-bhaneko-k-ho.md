@@ -7,6 +7,8 @@ excerpt: "What digital marketing actually means, explained in Nepali and English
 categoryId: "marketing"
 tags: ["Digital Marketing Nepal", "Digital Marketing in Nepali", "Small Business Nepal", "Social Media Nepal", "Marketing Basics"]
 readTime: "10 min"
+date: "Dec 12, 2026"
+published: true
 ---
 "डिजिटल मार्केटिङ भनेको के हो?" पहिलो मिटिङमै धेरै business owner ले यो प्रश्न सोध्नुहुन्छ, कहिलेकाहीँ अलिक लाज मानेर। लाज मान्नुपर्ने कुरै छैन। धेरैले यसलाई "Facebook मा post boost गर्नु" भनेर मात्र बुझेका छन्। त्यसैले पैसा त खर्च हुन्छ, तर ग्राहक त्यति बढ्दैनन्।
 
@@ -119,7 +121,7 @@ A post with thousands of likes and no enquiries did less for the business than a
 
 Most of the above you can do yourself. Where people usually get stuck is the website, and later, running ads or SEO properly. I design websites for Nepali businesses as part of my [web design and UI/UX work](/services/web-design), and if your site will be in Nepali, I've written about [setting Nepali type properly on the web](/blog/nepali-devanagari-fonts-for-websites).
 
-For ongoing marketing, [Limi Creatives](https://limicreatives.com), the agency I co-founded, handles [SEO](https://limicreatives.com/services/seo), [paid advertising](https://limicreatives.com/services/paid-advertising) and [social media management](https://limicreatives.com/services/social-media-management). Their comparison of [agency, freelancer or in-house](https://limicreatives.com/blogs/agency-freelancer-or-in-house) helps if you're unsure what kind of help to hire.
+For ongoing marketing, [Limi Creatives](https://limicreatives.com), the agency I co-founded, handles [SEO](https://limicreatives.com/services/seo), [paid advertising](https://limicreatives.com/services/paid-advertising) and [social media management](https://limicreatives.com/services/social-media-management). For a sense of what that looks like week to week, here's how we run content for a delivery brand, [Shopit Nepal](/works/shopit-nepal). Their comparison of [agency, freelancer or in-house](https://limicreatives.com/blogs/agency-freelancer-or-in-house) helps if you're unsure what kind of help to hire.
 
 ## प्रायः सोधिने प्रश्न / Frequently asked questions
 

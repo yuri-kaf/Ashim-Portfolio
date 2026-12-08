@@ -2,6 +2,7 @@
 import { PortfolioData } from './types.js';
 import { DIGITAL_MARKETING_LOTTIE } from './assets/lottieData.js';
 import { sanitizePortfolioData } from './lib/sanitize.js';
+import { REAL_PROJECTS } from './content/projects.js';
 
 /**
  * Seed content for a fresh install, and the fallback the site renders when the
@@ -32,58 +33,8 @@ const SEED = {
       "Bold choices create lasting impressions."
     ]
   },
-  projects: [
-    {
-      id: "1",
-      title: "Vortex Crypto",
-      category: "Fintech",
-      description: "Secure digital asset management with high-speed feedback cycles.",
-      image: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=1200&auto=format&fit=crop",
-      caseStudy: "Simplifying blockchain data for the average user using high-contrast visuals.",
-      year: "2024",
-      client: "Vortex Labs"
-    },
-    {
-      id: "2",
-      title: "Solstice Fashion",
-      category: "E-Commerce",
-      description: "Luxury fashion minimalist experience for the modern aesthetic.",
-      image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1200&auto=format&fit=crop",
-      caseStudy: "Aggressive whitespace and elegant typography to elevate brand presence.",
-      year: "2023",
-      client: "Solstice Group"
-    },
-    {
-      id: "3",
-      title: "Nova Dashboard",
-      category: "SaaS",
-      description: "Real-time global logistics analytics and deep data visualization.",
-      image: "https://images.unsplash.com/photo-1543286386-713bdd548da4?q=80&w=1200&auto=format&fit=crop",
-      caseStudy: "A 'layers of detail' strategy zooming from global metrics to individual shipments.",
-      year: "2024",
-      client: "Nova Logistics"
-    },
-    {
-      id: "4",
-      title: "Zenith Banking",
-      category: "Fintech",
-      description: "Next-gen multi-currency banking built for digital nomads.",
-      image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=1200&auto=format&fit=crop",
-      caseStudy: "Focused on frictionless cross-border transactions and UX security.",
-      year: "2024",
-      client: "Zenith Corp"
-    },
-    {
-      id: "5",
-      title: "Aura Skincare",
-      category: "Branding",
-      description: "Premium identity design communicating purity and scientific rigor.",
-      image: "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?q=80&w=1200&auto=format&fit=crop",
-      caseStudy: "Creating a visual language that communicates organic quality.",
-      year: "2023",
-      client: "Aura Beauty"
-    }
-  ],
+  // Real client work lives in content/projects.ts.
+  projects: REAL_PROJECTS,
   // Three services get a page here. The other three point at limicreatives.com,
   // which already has a page ranking for each of them — building a second one
   // on this domain would only split the effort.
@@ -346,28 +297,8 @@ Tell me the length, the format and where it will run, and I will quote it. [Star
     { id: "g7", image: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=1400&auto=format&fit=crop", caption: "Pinning up the work", size: "lg" },
     { id: "g8", image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1400&auto=format&fit=crop", caption: "Team sync", size: "md" }
   ],
-  blogs: [
-    {
-      id: "b1",
-      title: "The Future of Minimalist Design",
-      excerpt: "Why less is becoming even more in the age of content overload.",
-      content: "As we move into 2025, the noise level in digital interfaces is reaching a breaking point...",
-      date: "Oct 12, 2024",
-      readTime: "5 min",
-      categoryId: "design",
-      image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      id: "b2",
-      title: "Why Red is the Color of 2025",
-      excerpt: "Exploring the impact of bold crimson in modern interfaces.",
-      content: "Red has always been a color of passion, urgency, and power...",
-      date: "Nov 05, 2024",
-      readTime: "4 min",
-      categoryId: "branding",
-      image: "https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=800&auto=format&fit=crop"
-    }
-  ],
+  // Posts live in content/posts/*.md (lib/repoPosts.ts merges them in).
+  blogs: [],
   // Topic cluster heads. Each one is an indexable page at /blog/category/<slug>
   // that collects the posts pointing at it.
   blogCategories: [
@@ -409,13 +340,9 @@ Tell me the length, the format and where it will run, and I will quote it. [Star
     }
   ],
   social: [
-    {
-      id: 'linkedin',
-      label: 'LinkedIn',
-      url: 'https://www.linkedin.com/in/ashim-kafle-676a312a5/',
-    },
-    { id: 'dribbble', label: 'Dribbble', url: '' },
-    { id: 'instagram', label: 'Instagram', url: '' },
+    { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/ashim-kafle/' },
+    { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/ashim_kaf/' },
+    { id: 'x', label: 'X', url: 'https://x.com/AshimKafle04' },
   ],
 };
 

@@ -7,6 +7,8 @@ excerpt: "Fifteen questions to put to any web designer or studio in Nepal before
 categoryId: "design"
 tags: ["web designer in nepal", "hire a web designer", "website quotation", "website requirements checklist", "freelance web designer nepal", "website design company in nepal"]
 readTime: "9 min"
+date: "Dec 20, 2026"
+published: true
 ---
 Most of the website disputes I hear about in Kathmandu don't start with bad design. They start with a quotation that was one line long: "Website design," and a number. Nobody wrote down how many pages there would be, who writes the text, whose name the domain goes in, or what happens when something breaks six months after launch. Both sides filled the gaps with their own assumptions, and the assumptions didn't match.
 
@@ -18,7 +20,7 @@ A disclosure: I design websites for a living, so I'm on the other side of these 
 
 **1. Can you walk me through one project, from brief to launch?**
 
-Not the whole portfolio. One project. You want to hear what the client needed, what the designer suggested, what changed along the way and why. A good answer has specifics in it, something like "their customers kept calling to ask about delivery areas, so we put the delivery map on the home page." A weak answer is a scroll through pretty screens with no reasoning behind any of them.
+Not the whole portfolio. One project. You want to hear what the client needed, what the designer suggested, what changed along the way and why. A good answer has specifics in it, something like "their customers kept calling to ask about delivery areas, so we put the delivery map on the home page." A weak answer is a scroll through pretty screens with no reasoning behind any of them. (My own [case studies](/works) are written that way on purpose: the problem, how we worked, and where the project is now.)
 
 **2. Which of these are live, and can I speak to one of those clients?**
 
