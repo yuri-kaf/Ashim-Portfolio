@@ -44,6 +44,19 @@ const withPosts = (): PortfolioData => ({
     ...INITIAL_DATA.blogs,
     {
       ...INITIAL_DATA.blogs[0],
+      id: 'thin',
+      slug: 'a-thin-post',
+      title: 'A thin post',
+      excerpt: '',
+      content: 'One line is not a post.',
+      date: 'Sept 1, 2026',
+      published: true,
+      seoTitle: '',
+      metaDescription: '',
+      categoryId: 'design',
+    },
+    {
+      ...INITIAL_DATA.blogs[0],
       id: 'draft',
       slug: 'a-draft',
       title: 'A draft',
@@ -93,8 +106,8 @@ describe('renderRoute', () => {
     expect(canonicalOf(page.headTags)).toBeUndefined();
   });
 
-  it('keeps the seed placeholders reachable but out of the index', () => {
-    const page = renderRoute(withPosts(), '/blog/the-future-of-minimalist-design');
+  it('keeps a thin post reachable but out of the index', () => {
+    const page = renderRoute(withPosts(), '/blog/a-thin-post');
     expect(page.status).toBe(200);
     expect(page.noindex).toBe(true);
     expect(page.headTags).toContain('<meta name="robots" content="noindex, follow" />');
@@ -161,9 +174,9 @@ describe('renderRoute', () => {
     for (const path of ['/', '/about', '/contact', '/services', '/works', '/blog', '/gallery', '/vibe', '/privacy', '/dashboard']) {
       expect(resolvePage(INITIAL_DATA, path), path).not.toBeNull();
     }
-    expect(resolvePage(INITIAL_DATA, '/blog/category/design')).not.toBeNull();
+    expect(resolvePage(withPosts(), '/blog/category/design')).not.toBeNull();
     expect(resolvePage(INITIAL_DATA, '/blog/category/nope')).toBeNull();
-    expect(resolvePage(INITIAL_DATA, '/works/vortex-crypto')).not.toBeNull();
+    expect(resolvePage(INITIAL_DATA, '/works/nepse-labs')).not.toBeNull();
   });
 });
 
@@ -189,10 +202,10 @@ describe('sitemapXml', () => {
     const xml = sitemapXml(withPosts(), '2026-10-01');
     expect(xml).toContain('<loc>https://www.ashimkafle.com.np/blog/ui-ux-in-nepal-what-it-actually-costs</loc>');
     expect(xml).toContain('<lastmod>2026-09-14</lastmod>');
-    expect(xml).not.toContain('the-future-of-minimalist-design');
+    expect(xml).not.toContain('a-thin-post');
     expect(xml).not.toContain('a-draft');
-    // Five thin seed case studies stay out too.
-    expect(xml).not.toContain('/works/');
+    // The written-up case studies are in.
+    expect(xml).toContain('<loc>https://www.ashimkafle.com.np/works/nepse-labs</loc>');
   });
 
   it('lists a category only once it holds a post worth indexing', () => {

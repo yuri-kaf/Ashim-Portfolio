@@ -33,6 +33,11 @@ export interface Project {
   services: string[];
   /** Link to the live product, if public. */
   liveUrl: string;
+  /**
+   * Companies the work was delivered through, e.g. "Limi Creatives", "Nomor".
+   * Known names link to that company's site (lib/agencies.ts).
+   */
+  agencies: string[];
   /** Pins the project to the front of listings. */
   featured: boolean;
 }

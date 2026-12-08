@@ -1,5 +1,5 @@
 import { Blog, BlogCategory, PortfolioData } from '../types.js';
-import { byNewest } from './dates.js';
+import { byNewest, isoDate } from './dates.js';
 
 /**
  * The one place that decides which posts are live and which of those are
@@ -30,8 +30,23 @@ export const postContentLength = (post: Partial<Blog> | null | undefined): numbe
  * `!== false` rather than truthiness, matching lib/services.ts: a post saved
  * before `published` existed has it absent, and those were already live.
  */
-export const isLivePost = (post: Partial<Blog> | null | undefined): boolean =>
-  Boolean(post) && post!.published !== false;
+export const isLivePost = (post: Partial<Blog> | null | undefined, now: Date = new Date()): boolean =>
+  Boolean(post) && post!.published !== false && !isScheduled(post, now);
+
+/**
+ * A published post dated in the future waits for its date. Pages and the
+ * sitemap are rendered per request (api/page.ts, api/sitemap.ts), so a post
+ * scheduled this way appears on its morning with no deploy and no dashboard
+ * save. Calendar dates in the server's clock: on Vercel that is UTC, so a
+ * post goes live at 05:45 in Kathmandu.
+ */
+export const isScheduled = (post: Partial<Blog> | null | undefined, now: Date = new Date()): boolean => {
+  const date = isoDate(post?.date);
+  if (!date) return false;
+  const pad = (value: number) => String(value).padStart(2, '0');
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return date > today;
+};
 
 export const isSubstantialPost = (post: Partial<Blog> | null | undefined): boolean =>
   Boolean(post) && postContentLength(post) >= POST_CONTENT_MINIMUM;

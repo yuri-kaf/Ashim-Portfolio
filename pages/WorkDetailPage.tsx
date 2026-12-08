@@ -6,6 +6,7 @@ import { useParams, Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 import { PortfolioData } from '../types';
+import { findAgency } from '../lib/agencies';
 import NotFoundPage from './NotFoundPage';
 import {
   PageShell,
@@ -55,7 +56,6 @@ const WorkDetailPage: React.FC<WorkDetailPageProps> = ({ data }) => {
   const { id } = useParams<{ id: string }>();
 
   const projects = (data?.projects || []).filter(Boolean);
-  const email = data?.contact?.email || DEFAULT_DATA.contact.email;
   // Slug first, id second: URLs use slugs now, but links shared before slugs
   // existed still point at ids and must keep resolving.
   const bySlug = projects.findIndex((p) => p.slug === id);
@@ -69,12 +69,23 @@ const WorkDetailPage: React.FC<WorkDetailPageProps> = ({ data }) => {
   // slug must never produce an indexable URL with a canonical of its own.
   if (!project) return <NotFoundPage />;
 
+  const agencies = (project.agencies ?? [])
+    .map((name) => ({ name, agency: findAgency(name) }))
+    .filter(({ name }) => name.trim());
   const metaItems = [
     { label: 'Client', value: project.client },
     { label: 'Year', value: project.year },
-    { label: 'Category', value: project.category },
-    { label: 'Services', value: 'UX/UI, Branding' },
-  ];
+    { label: 'Role', value: project.role },
+    { label: 'Timeline', value: project.timeline },
+  ].filter((item) => item.value?.trim());
+  const story = [
+    { heading: 'The challenge', body: project.challenge },
+    { heading: 'How we worked', body: project.approach },
+    { heading: "Where it's at", body: project.outcome },
+  ].filter((part) => part.body?.trim());
+  const gallery = (project.images ?? []).filter(Boolean);
+  const results = (project.results ?? []).filter((result) => result.value?.trim());
+  const liveUrl = project.liveUrl?.trim();
 
   return (
     <PageShell className="min-h-screen bg-[var(--paper)]">
@@ -121,7 +132,7 @@ const WorkDetailPage: React.FC<WorkDetailPageProps> = ({ data }) => {
 
       {/* ---------- Meta strip ---------- */}
       <section className="border-y border-black/[0.05] bg-white px-6 py-14">
-        <Stagger className="mx-auto grid max-w-6xl grid-cols-2 gap-10 md:grid-cols-4" stagger={0.08}>
+        <Stagger className="mx-auto grid max-w-6xl grid-cols-2 gap-10 md:grid-cols-5" stagger={0.08}>
           {metaItems.map((item) => (
             <StaggerItem key={item.label}>
               <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.25em] text-neutral-400">
@@ -130,6 +141,32 @@ const WorkDetailPage: React.FC<WorkDetailPageProps> = ({ data }) => {
               <p className="text-lg font-medium tracking-tight text-neutral-900">{item.value}</p>
             </StaggerItem>
           ))}
+          {agencies.length > 0 && (
+            <StaggerItem>
+              <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.25em] text-neutral-400">
+                Delivered through
+              </p>
+              <p className="text-lg font-medium tracking-tight text-neutral-900">
+                {agencies.map(({ name, agency }, index) => (
+                  <React.Fragment key={name}>
+                    {index > 0 && ' + '}
+                    {agency ? (
+                      <a
+                        href={agency.url}
+                        target="_blank"
+                        rel="noopener"
+                        className="underline decoration-black/20 underline-offset-4 transition-colors hover:decoration-[var(--ink)]"
+                      >
+                        {name}
+                      </a>
+                    ) : (
+                      name
+                    )}
+                  </React.Fragment>
+                ))}
+              </p>
+            </StaggerItem>
+          )}
         </Stagger>
       </section>
 
@@ -140,96 +177,103 @@ const WorkDetailPage: React.FC<WorkDetailPageProps> = ({ data }) => {
           <aside className="lg:sticky lg:top-32 lg:self-start">
             <Reveal>
               <h2 className="display mb-8 text-3xl text-neutral-900 md:text-4xl">
-                The vision<span className="text-[var(--grey-1)]">.</span>
+                The work<span className="text-[var(--grey-1)]">.</span>
               </h2>
-              <Magnetic strength={0.2} className="inline-block">
-                {/* No live URL in the project data yet. A bare "#" href would
-                    hijack HashRouter and navigate away, so this stays a button
-                    until a real link exists. */}
-                <button
-                  type="button"
-                  disabled
-                  title="Live link coming soon"
-                  className="group inline-flex cursor-default items-center gap-3 rounded-full bg-neutral-900 px-7 py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white shadow-xl opacity-60"
-                >
-                  Live site
-                  <ExternalLink size={13} />
-                </button>
-              </Magnetic>
+              {project.services?.length > 0 && (
+                <ul className="mb-8 flex flex-wrap gap-2">
+                  {project.services.map((service) => (
+                    <li
+                      key={service}
+                      className="rounded-full border border-black/[0.08] px-3.5 py-1.5 text-xs font-medium text-neutral-600"
+                    >
+                      {service}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {liveUrl && (
+                <Magnetic strength={0.2} className="inline-block">
+                  <a
+                    href={liveUrl}
+                    target="_blank"
+                    rel="noopener"
+                    className="group inline-flex items-center gap-3 rounded-full bg-neutral-900 px-7 py-3.5 text-xs font-semibold text-white transition-colors duration-300 hover:bg-[var(--ink)]"
+                  >
+                    Visit the live site
+                    <ExternalLink size={13} />
+                  </a>
+                </Magnetic>
+              )}
             </Reveal>
           </aside>
 
           {/* Copy */}
           <div>
-            <Reveal>
-              <p className="mb-14 text-2xl font-light italic leading-relaxed text-neutral-600 md:text-3xl">
-                {project.description}
-              </p>
-            </Reveal>
-
-            <Reveal delay={0.15}>
-              <h3 className="mb-6 text-[10px] font-bold uppercase tracking-[0.25em] text-[var(--grey-1)]">
-                Case study breakdown
-              </h3>
-              <p className="whitespace-pre-wrap text-lg font-light leading-[1.85] text-neutral-600">
-                {project.caseStudy}
-              </p>
-            </Reveal>
-
-            {/* Outcome figures */}
-            <Stagger className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-3" stagger={0.1}>
-              {[
-                { v: '+38%', k: 'Conversion lift' },
-                { v: '2.1s', k: 'Load time' },
-                { v: '4.8/5', k: 'User rating' },
-              ].map((stat) => (
-                <StaggerItem key={stat.k}>
-                  <div className="surface-inset p-7">
-                    <p className="mb-2 text-3xl font-medium tracking-tight text-neutral-900">
-                      {stat.v}
-                    </p>
-                    <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-neutral-400">
-                      {stat.k}
-                    </p>
-                  </div>
-                </StaggerItem>
-              ))}
-            </Stagger>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- Detail gallery ---------- */}
-      <section className="px-6 pb-28">
-        <div className="mx-auto max-w-6xl">
-          <Reveal className="mb-14">
-            <SectionLabel>Gallery</SectionLabel>
-          </Reveal>
-
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-            {[1, 2].map((n) => (
-              <Reveal
-                key={n}
-                delay={n * 0.12}
-                className={n === 2 ? 'md:mt-20' : undefined}
-              >
-                <div className="overflow-hidden rounded-none bg-neutral-100 shadow-[0_20px_45px_rgba(0,0,0,0.06)]">
-                  <div className="aspect-[4/5] overflow-hidden">
-                    <Parallax offset={-26} className="h-full">
-                      <img
-                        src={`https://picsum.photos/seed/${project.id}-detail-${n}/900/1100`}
-                        alt={`${project.title} detail ${n}`}
-                        loading="lazy"
-                        className="h-full w-full object-cover grayscale transition-all duration-[1.4s] hover:grayscale-0"
-                      />
-                    </Parallax>
-                  </div>
+            {project.caseStudy?.trim() && (
+              <Reveal>
+                <div className="mb-14 whitespace-pre-wrap text-lg font-light leading-[1.85] text-neutral-600">
+                  {project.caseStudy}
                 </div>
               </Reveal>
+            )}
+            {story.map((part) => (
+              <Reveal key={part.heading} className="mb-14 last:mb-0">
+                <h3 className="mb-5 text-2xl font-medium tracking-tight text-neutral-900 md:text-3xl">
+                  {part.heading}
+                </h3>
+                {part.body.split(/\n{2,}/).map((paragraph, i) => (
+                  <p key={i} className="mb-5 text-lg font-light leading-[1.85] text-neutral-600 last:mb-0">
+                    {paragraph}
+                  </p>
+                ))}
+              </Reveal>
             ))}
+
+            {results.length > 0 && (
+              <Stagger className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-3" stagger={0.1}>
+                {results.map((stat) => (
+                  <StaggerItem key={stat.id}>
+                    <div className="surface-inset p-7">
+                      <p className="mb-2 text-3xl font-medium tracking-tight text-neutral-900">{stat.value}</p>
+                      <p className="text-sm text-neutral-500">{stat.label}</p>
+                    </div>
+                  </StaggerItem>
+                ))}
+              </Stagger>
+            )}
           </div>
         </div>
       </section>
+
+      {/* ---------- Gallery ---------- */}
+      {gallery.length > 0 && (
+        <section className="px-6 pb-28">
+          <div className="mx-auto max-w-6xl">
+            <Reveal className="mb-14">
+              <SectionLabel>From the project</SectionLabel>
+            </Reveal>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+              {gallery.map((src, index) => (
+                <Reveal
+                  key={src}
+                  delay={(index % 2) * 0.12}
+                  className={gallery.length % 2 === 1 && index === 0 ? 'md:col-span-2' : undefined}
+                >
+                  <div className="overflow-hidden bg-neutral-100 shadow-[0_20px_45px_rgba(0,0,0,0.06)]">
+                    <img
+                      src={src}
+                      alt={`${project.title}, ${project.category.toLowerCase()}: image ${index + 1}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="block h-auto w-full"
+                    />
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ---------- Next project ---------- */}
       {next && (
@@ -289,13 +333,13 @@ const WorkDetailPage: React.FC<WorkDetailPageProps> = ({ data }) => {
               />
               <Reveal delay={0.3}>
                 <Magnetic strength={0.25} className="inline-block">
-                  <a
-                    href={`mailto:${email}`}
+                  <Link
+                    to="/contact"
                     className="inline-flex items-center gap-4 rounded-full bg-white px-9 py-4 text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-900 shadow-2xl transition-colors duration-500 hover:bg-[var(--ink)] hover:text-white"
                   >
                     Get in touch
                     <ArrowRight size={16} />
-                  </a>
+                  </Link>
                 </Magnetic>
               </Reveal>
             </div>

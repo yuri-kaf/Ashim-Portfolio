@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INITIAL_DATA } from '../constants';
-import { LIMI_ORG_ID, PERSON_ID, buildGraph } from './seoGraph';
+import { LIMI_ORG_ID, NOMOR_ORG_ID, PERSON_ID, buildGraph } from './seoGraph';
 
 type Node = Record<string, any>;
 type Graph = { '@context': string; '@graph': Node[] };
@@ -19,8 +19,26 @@ describe('buildGraph', () => {
 
   it('names Ashim as the founder of Limi Creatives, both ways', () => {
     const graph = buildGraph({ ...base, path: '/about', title: 'About' });
-    expect(nodeOf(graph, 'Person').worksFor).toEqual({ '@id': LIMI_ORG_ID });
+    expect(nodeOf(graph, 'Person').worksFor).toContainEqual({ '@id': LIMI_ORG_ID });
     expect(nodeOf(graph, 'Organization').founder).toEqual({ '@id': PERSON_ID });
+  });
+
+  it('ties the person to Nomor too, without claiming he founded it', () => {
+    const graph = buildGraph({ ...base, path: '/about', title: 'About' });
+    expect(nodeOf(graph, 'Person').worksFor).toContainEqual({ '@id': NOMOR_ORG_ID });
+    const nomor = graph['@graph'].find((node) => node['@id'] === NOMOR_ORG_ID)!;
+    expect(nomor.url).toBe('https://nomor.tech');
+    expect(nomor.founder).toBeUndefined();
+  });
+
+  it('credits the companies a case study was delivered through', () => {
+    const graph = buildGraph({
+      ...base,
+      path: '/works/x',
+      title: 'X',
+      article: { headline: 'X', type: 'CreativeWork', agencies: ['Limi Creatives', 'Nomor', 'Unknown Co'] },
+    });
+    expect(nodeOf(graph, 'CreativeWork').provider).toEqual([{ '@id': LIMI_ORG_ID }, { '@id': NOMOR_ORG_ID }]);
   });
 
   it('gives the agency node a url, not just an @id', () => {

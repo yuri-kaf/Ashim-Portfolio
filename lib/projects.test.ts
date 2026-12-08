@@ -60,10 +60,9 @@ describe('isSubstantialProject', () => {
     expect(isSubstantialProject(null)).toBe(false);
   });
 
-  it('rejects every seeded placeholder project', () => {
-    // All five seeds are fictional clients with a one-line case study. None of
-    // them belongs in the index until real copy is written; if this ever goes
-    // green it is because someone wrote that copy, and the page can be indexed.
-    expect(INITIAL_DATA.projects.filter(isSubstantialProject)).toEqual([]);
+  it('indexes every seeded case study', () => {
+    // The seed is the real client work in content/projects.ts. Each one is
+    // written up past the floor; a thin one here means copy went missing.
+    expect(INITIAL_DATA.projects.filter((project) => !isSubstantialProject(project))).toEqual([]);
   });
 });

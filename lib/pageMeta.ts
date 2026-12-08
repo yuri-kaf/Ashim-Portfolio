@@ -31,6 +31,8 @@ export interface PageMeta {
   publishedTime?: string;
   author?: string;
   tags?: string[];
+  /** Companies a case study was delivered through. */
+  agencies?: string[];
   faqs?: Faq[];
   service?: { name: string; description: string };
   /** Emit ProfilePage — the page is about the person. */
@@ -220,6 +222,7 @@ export const projectMeta = (project: Project): PageMeta => {
     type: 'article',
     schemaType: 'CreativeWork',
     publishedTime: /^\d{4}$/.test(year) ? `${year}-01-01` : undefined,
+    agencies: project.agencies?.length ? project.agencies : undefined,
     // A thin case study stays reachable — /works links it — but out of the
     // index until it carries real copy. See lib/projects.ts.
     noindex: !isSubstantialProject(project),

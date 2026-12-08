@@ -15,6 +15,7 @@ import { PRIVACY_UPDATED, privacySections } from './privacy.js';
 import { indexablePosts, livePosts, liveCategories, postsLinkingTo, relatedPosts } from './posts.js';
 import { STATIC_ROUTES, canonicalPath } from './routes.js';
 import { absolute, buildGraph } from './seoGraph.js';
+import { findAgency } from './agencies.js';
 import { ownedServices, pointerServices } from './services.js';
 import { composeTitle } from './titles.js';
 
@@ -302,13 +303,45 @@ const bodyFor = (data: PortfolioData, page: ResolvedPage | null): string => {
     }
     case 'project': {
       const { project } = page;
-      return `<article><h1>${escapeHtml(project.title)}</h1>${para(
-        project.subtitle || project.description,
-      )}${markdownToHtml(project.caseStudy)}${
-        project.challenge ? section('Challenge', para(project.challenge)) : ''
-      }${project.approach ? section('Approach', para(project.approach)) : ''}${
-        project.outcome ? section('Outcome', para(project.outcome)) : ''
-      }</article>`;
+      const paras = (value: string) =>
+        value
+          .split(/\n{2,}/)
+          .map((part) => para(part))
+          .join('');
+      const facts = [
+        project.client ? `Client: ${escapeHtml(project.client)}` : '',
+        project.role ? `Role: ${escapeHtml(project.role)}` : '',
+        project.year ? `Year: ${escapeHtml(project.year)}` : '',
+        (project.agencies ?? []).length
+          ? `Delivered through: ${(project.agencies ?? [])
+              .map((name) => {
+                const agency = findAgency(name);
+                return agency ? `<a href="${escapeHtml(agency.url)}">${escapeHtml(name)}</a>` : escapeHtml(name);
+              })
+              .join(' and ')}`
+          : '',
+        project.liveUrl ? `<a href="${escapeHtml(project.liveUrl)}">Live site</a>` : '',
+      ].filter(Boolean);
+      const images = [project.image, ...(project.images ?? [])]
+        .filter(Boolean)
+        .map((src, index) => `<img src="${escapeHtml(src)}" alt="${escapeHtml(`${project.title}, image ${index + 1}`)}" loading="lazy" />`)
+        .join('');
+      return `<article><h1>${escapeHtml(project.title)}</h1>${para(project.subtitle)}${para(
+        project.description,
+      )}${facts.length ? `<ul>${facts.map((fact) => `<li>${fact}</li>`).join('')}</ul>` : ''}${markdownToHtml(
+        project.caseStudy,
+      )}${project.challenge ? section('The challenge', paras(project.challenge)) : ''}${
+        project.approach ? section('How we worked', paras(project.approach)) : ''
+      }${project.outcome ? section("Where it's at", paras(project.outcome)) : ''}${
+        project.services?.length ? section('Services', plainList(project.services)) : ''
+      }${images}</article>${section(
+        'Work with me',
+        linkList([
+          ...ownedServices(data).map((service) => ({ href: `/services/${service.slug}`, label: service.title })),
+          { href: '/works', label: 'More work' },
+          { href: '/contact', label: 'Get in touch' },
+        ]),
+      )}`;
     }
     case 'post': {
       const { post } = page;
@@ -370,6 +403,7 @@ const headTags = (data: PortfolioData, meta: PageMeta, fullTitle: string): strin
             image: ogImage,
             published: meta.publishedTime,
             tags: meta.tags,
+            agencies: meta.agencies,
           }
         : undefined,
   });

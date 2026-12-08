@@ -7,6 +7,8 @@ excerpt: "What a traveller abroad checks on a Nepali trekking or tour company's 
 categoryId: "nepal-market"
 tags: ["trekking website design nepal", "tour operator website nepal", "travel agency website design", "international payment gateway nepal", "trekking itinerary page", "tourism nepal"]
 readTime: "10 min"
+date: "Dec 23, 2026"
+published: true
 ---
 Think about who is on the other end of a trekking company's website. Someone in another time zone, on their phone, with a dozen tabs open. Every tab is a Kathmandu company offering the same route at roughly the same price, and half of them use a photo of the same mountain at the same sunrise. They've never been to Nepal. They're about to send money to a business they found an hour ago, in a country where they can't walk into the office if something goes wrong.
 
@@ -101,7 +103,7 @@ This is where a lot of trekking sites fall back on "we'll email you our bank det
 
 eSewa, Khalti, Fonepay and ConnectIPS are how Nepali customers pay, and they're worth having for domestic trips. I've covered how they differ in [a separate post on website payments](/blog/esewa-khalti-fonepay-connectips-website-payments). A traveller from abroad almost certainly doesn't have a Nepali wallet or bank account, though, so for them you need a card gateway from a Nepali bank.
 
-These exist. Himalayan Bank's [e-commerce gateway](https://himalayanbank.com/en/card-service/e-commerce) takes Visa, Mastercard, American Express and UnionPay. Nabil Bank's gateway [accepts Visa, Mastercard and UnionPay cards issued in Nepal or abroad](https://thehimalayantimes.com/business/nabils-electronic-payment-gateway). Charges and paperwork vary by bank and are quoted when you apply, so talk to your bank before the site promises card payments.
+These exist. Several Nepali banks, Himalayan Bank among them, run e-commerce gateways for international cards. Nabil Bank's gateway, for example, [accepts Visa, Mastercard and UnionPay cards issued in Nepal or abroad](https://thehimalayantimes.com/business/nabils-electronic-payment-gateway). Charges and paperwork vary by bank and are quoted when you apply, so talk to your bank before the site promises card payments.
 
 Once the gateway is connected, the design work is in the steps around it:
 
