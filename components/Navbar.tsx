@@ -110,18 +110,18 @@ const Navbar: React.FC<{ data: PortfolioData }> = ({ data }) => {
                 </button>
               </div>
 
-              <nav className="mt-10 flex flex-col md:mt-14">
+              <nav className="mt-[min(2.5rem,4svh)] flex flex-col md:mt-[min(3.5rem,4svh)]">
                 {navLinks.map((link, i) => (
                   <Link
                     key={link.path}
                     to={link.path}
                     onClick={() => setIsOpen(false)}
-                    className="group flex items-center gap-4 border-b border-white/10 py-3 md:gap-8 md:py-4"
+                    className="group flex items-center gap-4 border-b border-white/10 py-[min(0.75rem,1.2svh)] md:gap-8 md:py-[min(1rem,1.2svh)]"
                   >
                     <span className="mono w-6 shrink-0 text-white/35">
                       {String(i + 1).padStart(2, '0')}
                     </span>
-                    <span className="mega text-[11vw] leading-none text-white transition-opacity duration-300 group-hover:opacity-55 md:text-[6vw]">
+                    <span className="mega text-[min(11vw,7svh)] leading-none text-white transition-opacity duration-300 group-hover:opacity-55 md:text-[min(6vw,7svh)]">
                       {link.name}
                     </span>
                   </Link>
@@ -129,7 +129,7 @@ const Navbar: React.FC<{ data: PortfolioData }> = ({ data }) => {
               </nav>
 
               {/* Credential + contact live in the menu so they're never buried */}
-              <div className="mt-auto grid grid-cols-1 gap-8 pt-12 sm:grid-cols-3">
+              <div className="mt-auto grid grid-cols-1 gap-8 pt-[min(3rem,4svh)] sm:grid-cols-3">
                 <div>
                   <p className="mono mb-3 text-white/40">Currently</p>
                   <p className="text-sm font-light leading-relaxed text-white/75">
