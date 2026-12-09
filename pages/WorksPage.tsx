@@ -213,7 +213,7 @@ const WorksPage: React.FC<WorksPageProps> = ({ data }) => {
       </header>
 
       {/* ---------- Controls ---------- */}
-      <div className="sticky top-0 z-40 border-y border-black/[0.05] bg-[var(--paper)]/85 backdrop-blur-xl">
+      <div className="sticky top-20 md:top-24 z-40 border-y border-black/[0.05] bg-[var(--paper)]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div className="flex flex-wrap gap-1">
             {categories.map((cat) => (

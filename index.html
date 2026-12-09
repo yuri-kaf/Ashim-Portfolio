@@ -12,6 +12,15 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0a0a0a" />
+    <!-- Each page arrives with a plain-HTML copy inside #root for crawlers.
+         Keep it invisible while the app boots so visitors never see it flash
+         unstyled; show it after 4 s, or at once without JS, as a fallback. -->
+    <style>
+      html, body { background: #eeedea; }
+      [data-prerender] { opacity: 0; animation: prerender-show 0s 4s forwards; }
+      @keyframes prerender-show { to { opacity: 1; } }
+    </style>
+    <noscript><style>[data-prerender] { opacity: 1; animation: none; }</style></noscript>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600&family=Mukta:wght@400;600&display=swap" rel="stylesheet">

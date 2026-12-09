@@ -186,7 +186,7 @@ describe('renderDocument', () => {
     expect(html).toContain('<title>Ashim Kafle — Co-founder &amp; CMO of Limi Creatives</title>');
     expect(html.match(/<title>/g)).toHaveLength(1);
     expect(html).toContain('<link rel="canonical" href="https://www.ashimkafle.com.np/about" />');
-    expect(html).toMatch(/<div id="root"><h1>/);
+    expect(html).toMatch(/<div id="root"><div data-prerender><h1>/);
   });
 
   it('strips a canonical an older shell still carries', () => {

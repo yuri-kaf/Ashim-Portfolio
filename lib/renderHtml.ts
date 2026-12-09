@@ -462,7 +462,9 @@ export const renderDocument = (shell: string, page: RenderedPage): string => {
     .replace(/\n?\s*<link rel="canonical"[^>]*>/g, '')
     .replace(/\n?\s*<meta name="description"[^>]*>/g, '');
   html = html.replace('</head>', `    ${page.headTags.join('\n    ')}\n  </head>`);
-  return html.replace(/<div id="root">\s*<\/div>/, `<div id="root">${page.body}</div>`);
+  // data-prerender: index.html keeps this copy invisible while the app boots,
+  // so visitors don't see a flash of plain unstyled text. Crawlers still read it.
+  return html.replace(/<div id="root">\s*<\/div>/, `<div id="root"><div data-prerender>${page.body}</div></div>`);
 };
 
 /** sitemap.xml for the content as it is right now. */

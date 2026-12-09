@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useScroll,
@@ -7,6 +7,7 @@ import {
   useVelocity,
   useMotionValue,
   useReducedMotion,
+  useInView,
 } from 'motion/react';
 import { EASE } from './Motion';
 
@@ -40,18 +41,25 @@ export const ClipReveal: React.FC<{
     right: 'inset(0% 0% 0% 100%)',
   }[from];
 
+  // Watch an unclipped wrapper, not the masked element. Chrome counts a
+  // fully clipped element as not intersecting, so `whileInView` on the masked
+  // element itself never fired and the cards stayed invisible.
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.2 });
+
   if (reduced) return <div className={className}>{children}</div>;
 
   return (
-    <motion.div
-      className={className}
-      initial={{ clipPath: closed }}
-      whileInView={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration, delay, ease: EASE }}
-    >
-      {children}
-    </motion.div>
+    <div ref={ref} className={className}>
+      <motion.div
+        className="h-full w-full"
+        initial={{ clipPath: closed }}
+        animate={{ clipPath: inView ? 'inset(0% 0% 0% 0%)' : closed }}
+        transition={{ duration, delay, ease: EASE }}
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 };
 
@@ -249,7 +257,7 @@ export const PageCurtain: React.FC<{ routeKey: string }> = ({ routeKey }) => {
       className="pointer-events-none fixed inset-0 z-[250] origin-top bg-[#0a0a0a]"
       initial={{ scaleY: 1 }}
       animate={{ scaleY: 0 }}
-      transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
+      transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
     />
   );
 };
