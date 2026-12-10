@@ -85,6 +85,18 @@ describe('dates', () => {
 });
 
 describe('renderRoute', () => {
+  it('puts the page FAQs on home, services and about, as text and as FAQPage schema', () => {
+    for (const [path, faqs] of [
+      ['/', INITIAL_DATA.pageFaqs.home],
+      ['/services', INITIAL_DATA.pageFaqs.services],
+      ['/about', INITIAL_DATA.pageFaqs.about],
+    ] as const) {
+      const page = renderRoute(INITIAL_DATA, path);
+      expect(page.body).toContain(faqs[0].question.replace(/'/g, '&#39;'));
+      expect(page.headTags.join('')).toContain('"FAQPage"');
+    }
+  });
+
   it('gives a post published after the deploy its own title and canonical', () => {
     // The bug: this URL was served the home page's HTML and canonical.
     const page = renderRoute(withPosts(), '/blog/ui-ux-in-nepal-what-it-actually-costs');

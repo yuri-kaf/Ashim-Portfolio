@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PortfolioData } from '../types';
 import { DEFAULT_DATA } from '../lib/defaults.js';
 import Seo from '../components/Seo';
+import FaqSection from '../components/FaqSection';
 import { aboutMeta } from '../lib/pageMeta';
 import Breadcrumbs from '../components/Breadcrumbs';
 import {
@@ -232,6 +233,9 @@ const AboutPage: React.FC<AboutPageProps> = ({ data }) => {
           </div>
         </section>
       )}
+
+      {/* ---------- FAQs ---------- */}
+      <FaqSection faqs={data.pageFaqs?.about ?? []} title="A few more things." />
 
       {/* ---------- CTA ---------- */}
       <section className="px-6 py-24">

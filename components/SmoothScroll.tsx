@@ -69,4 +69,15 @@ export const smoothScrollTo = (
   window.scrollTo({ top: top + offset, behavior: 'auto' });
 };
 
+/**
+ * Moves the scroll position by `delta` in one step, through Lenis when it is
+ * running. Used when content above the viewport collapses: the page is shifted
+ * by the height it lost so nothing on screen moves. Call it once scrolling has
+ * settled; an immediate jump in the middle of an inertial scroll stops it.
+ */
+export const shiftScrollBy = (delta: number) => {
+  if (!delta) return;
+  smoothScrollTo(Math.max(0, window.scrollY + delta), { immediate: true });
+};
+
 export default SmoothScroll;

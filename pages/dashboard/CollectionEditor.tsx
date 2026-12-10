@@ -32,10 +32,10 @@ interface CollectionEditorProps {
  */
 const DEFAULT_PAIR_KEYS: [string, string] = ['value', 'label'];
 
-const pairsToText = (pairs: Array<Record<string, unknown>>, keys: [string, string]) =>
+export const pairsToText = (pairs: Array<Record<string, unknown>>, keys: [string, string]) =>
   pairs.map((pair) => `${String(pair[keys[0]] ?? '')} | ${String(pair[keys[1]] ?? '')}`);
 
-const textToPairs = (lines: string[], keys: [string, string], idPrefix: string) =>
+export const textToPairs = (lines: string[], keys: [string, string], idPrefix: string) =>
   lines
     .filter((line) => line.trim().length > 0)
     .map((line, index) => {

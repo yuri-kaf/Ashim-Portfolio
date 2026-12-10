@@ -42,7 +42,7 @@ export interface Project {
   featured: boolean;
 }
 
-/** A question/answer pair, emitted as FAQPage schema on service pages. */
+/** A question/answer pair, emitted as FAQPage schema wherever it is shown. */
 export interface Faq {
   id: string;
   question: string;
@@ -188,6 +188,13 @@ export interface PageIntros {
   vibe: string;
 }
 
+/** FAQs on the pages that need to rank. Each is shown on the page and emitted as FAQPage schema. */
+export interface PageFaqs {
+  home: Faq[];
+  services: Faq[];
+  about: Faq[];
+}
+
 /** Where the practice operates, for local search relevance. */
 export interface Geo {
   city: string;
@@ -224,6 +231,7 @@ export interface PortfolioData {
   ticker: string[];
   disciplines: Discipline[];
   pageIntros: PageIntros;
+  pageFaqs: PageFaqs;
   seo: SeoDefaults;
   projects: Project[];
   services: Service[];

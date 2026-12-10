@@ -3,6 +3,7 @@ import { PortfolioData } from './types.js';
 import { DIGITAL_MARKETING_LOTTIE } from './assets/lottieData.js';
 import { sanitizePortfolioData } from './lib/sanitize.js';
 import { REAL_PROJECTS } from './content/projects.js';
+import { PAGE_FAQS, SERVICE_FAQ_ADDITIONS } from './content/faqs.js';
 
 /**
  * Seed content for a fresh install, and the fallback the site renders when the
@@ -346,4 +347,15 @@ Tell me the length, the format and where it will run, and I will quote it. [Star
   ],
 };
 
-export const INITIAL_DATA: PortfolioData = sanitizePortfolioData(SEED);
+// The price questions live in content/faqs.ts with the page FAQs so every
+// price on the site is written in one place.
+const withFaqAdditions = {
+  ...SEED,
+  pageFaqs: PAGE_FAQS,
+  services: SEED.services.map((service) => ({
+    ...service,
+    faqs: [...(service.faqs ?? []), ...(SERVICE_FAQ_ADDITIONS[service.slug] ?? [])],
+  })),
+};
+
+export const INITIAL_DATA: PortfolioData = sanitizePortfolioData(withFaqAdditions);

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Seo from '../components/Seo';
+import FaqSection from '../components/FaqSection';
 import { hubMeta } from '../lib/pageMeta';
 import { DEFAULT_DATA } from '../lib/defaults.js';
 import { motion, useReducedMotion } from 'motion/react';
@@ -9,6 +10,7 @@ import SafeLottie from '../components/SafeLottie';
 import { PortfolioData, Service } from '../types';
 import { ownedServices, pointerServices } from '../lib/services';
 import { ENGAGEMENTS } from '../lib/pageCopy';
+import { shiftScrollBy } from '../components/SmoothScroll';
 import {
   PageShell,
   Reveal,
@@ -59,6 +61,111 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ data }) => {
   const email = data?.contact?.email || DEFAULT_DATA.contact.email;
   const [active, setActive] = useState(0);
   const reduced = useReducedMotion();
+
+  // Every panel starts open, so a visitor (and Google) sees all of it. A panel
+  // folds shut once it has been scrolled fully past; the header stays, and a
+  // tap opens it again. Panels are never unmounted, only collapsed, so the
+  // text is always in the page.
+  const [closed, setClosed] = useState<Set<string>>(() => new Set());
+  // Panels folded by scrolling collapse instantly (they are off screen), and
+  // the scroll position is moved up by the height they gave back, so nothing
+  // the reader is looking at moves.
+  const [instant, setInstant] = useState<Set<string>>(() => new Set());
+  // The first row still on screen when panels fold, and where it was: after
+  // the fold the page is shifted until that row is back in the same place.
+  const anchor = useRef<{ el: HTMLElement; top: number } | null>(null);
+  // Below the last row, so a fast scroll past the whole list still has a pin.
+  const listEnd = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+
+  const toggle = (id: string) => {
+    setInstant(new Set());
+    setClosed((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  useLayoutEffect(() => {
+    const pinned = anchor.current;
+    if (!pinned) return;
+    anchor.current = null;
+    shiftScrollBy(pinned.el.getBoundingClientRect().top - pinned.top);
+  }, [closed]);
+
+  // Chrome's own scroll anchoring also reacts to the folds, at moments of its
+  // choosing, and the smooth scroller then writes its stale position back. Off
+  // on this page; the fold correction below does the anchoring instead.
+  useEffect(() => {
+    const root = document.documentElement;
+    const previous = root.style.overflowAnchor;
+    root.style.overflowAnchor = 'none';
+    return () => {
+      root.style.overflowAnchor = previous;
+    };
+  }, []);
+
+  useEffect(() => {
+    let frame = 0;
+    let settle = 0;
+
+    // Follow the reader: the service whose row sits nearest a line 35% down
+    // the screen drives the sticky preview.
+    const track = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.35;
+      let best = -1;
+      let bestDistance = Infinity;
+      services.forEach((service, index) => {
+        const el = itemRefs.current.get(service.id);
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const distance = rect.top <= line && rect.bottom >= line ? 0 : Math.min(Math.abs(rect.top - line), Math.abs(rect.bottom - line));
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = index;
+        }
+      });
+      if (best >= 0) setActive(best);
+    };
+
+    // A panel folds once it is fully above the screen and scrolling has paused,
+    // so the correction never interrupts a smooth or momentum scroll.
+    const fold = () => {
+      const folding: string[] = [];
+      let pin: { el: HTMLElement; top: number } | null = null;
+      services.forEach((service) => {
+        const el = itemRefs.current.get(service.id);
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < 0) {
+          if (!closed.has(service.id)) folding.push(service.id);
+        } else if (!pin) {
+          pin = { el, top: rect.top };
+        }
+      });
+      if (!folding.length) return;
+      if (!pin && listEnd.current) pin = { el: listEnd.current, top: listEnd.current.getBoundingClientRect().top };
+      anchor.current = pin;
+      setInstant(new Set(folding));
+      setClosed((previous) => new Set([...previous, ...folding]));
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(track);
+      window.clearTimeout(settle);
+      settle = window.setTimeout(fold, 150);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(settle);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [services, closed]);
 
   const activeService = services[active];
 
@@ -112,7 +219,8 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ data }) => {
           {/* Accordion */}
           <div>
             {services.map((service, idx) => {
-              const isOpen = active === idx;
+              const isOpen = !closed.has(service.id);
+              const isActive = active === idx;
               const deliverables = service.deliverables ?? [];
 
               return (
@@ -121,15 +229,25 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ data }) => {
                   delay={idx * 0.08}
                   className="border-b border-black/[0.07] first:border-t"
                 >
+                  <div
+                    ref={(el) => {
+                      if (el) itemRefs.current.set(service.id, el);
+                      else itemRefs.current.delete(service.id);
+                    }}
+                  >
                   <button
-                    onClick={() => setActive(isOpen ? -1 : idx)}
+                    onClick={() => {
+                      toggle(service.id);
+                      setActive(idx);
+                    }}
                     onMouseEnter={() => !reduced && setActive(idx)}
                     aria-expanded={isOpen}
+                    aria-controls={`service-panel-${service.id}`}
                     className="group flex w-full items-center gap-6 py-8 text-left"
                   >
                     <span
                       className={`text-[11px] font-bold tabular-nums transition-colors duration-500 ${
-                        isOpen ? 'text-[var(--grey-1)]' : 'text-neutral-300'
+                        isActive ? 'text-[var(--grey-1)]' : 'text-neutral-300'
                       }`}
                     >
                       {String(idx + 1).padStart(2, '0')}
@@ -137,7 +255,7 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ data }) => {
 
                     <h2
                       className={`flex-1 text-3xl font-medium tracking-tight transition-colors duration-500 md:text-5xl ${
-                        isOpen ? 'text-[var(--grey-1)]' : 'text-neutral-900 group-hover:text-neutral-500'
+                        isActive && isOpen ? 'text-[var(--grey-1)]' : 'text-neutral-900 group-hover:text-neutral-500'
                       }`}
                     >
                       {service.title}
@@ -156,18 +274,18 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ data }) => {
                     </motion.span>
                   </button>
 
-                  {/* Rendered directly rather than through AnimatePresence: in
-                      testing, AnimatePresence's exit-completion signal proved
-                      unreliable in this environment, which left the panel
-                      stuck open and unable to collapse or switch services.
-                      Entrance still animates on open. */}
-                  {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        transition={{ duration: 0.55, ease: EASE }}
-                        className="overflow-hidden"
-                      >
+                  {/* Always mounted, collapsed with a grid-rows transition, so
+                      the copy stays in the DOM for search engines even when a
+                      panel is folded. */}
+                  <div
+                    id={`service-panel-${service.id}`}
+                    inert={!isOpen}
+                    aria-hidden={!isOpen}
+                    className={`grid ${
+                      instant.has(service.id) || reduced ? '' : 'transition-[grid-template-rows,opacity] duration-500 ease-out'
+                    } ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                  >
+                      <div className="min-h-0 overflow-hidden">
                         <div className="pb-10 pl-0 md:pl-[3.25rem]">
                           {/* Mobile-only visual — the sticky panel is hidden below lg */}
                           <div className="mb-8 aspect-[16/10] overflow-hidden bg-neutral-100 lg:hidden">
@@ -233,11 +351,14 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ data }) => {
                             </a>
                           </div>
                         </div>
-                      </motion.div>
-                  )}
+                      </div>
+                  </div>
+                  </div>
                 </Reveal>
               );
             })}
+
+            <div ref={listEnd} aria-hidden />
 
             {services.length === 0 && (
               <div className="surface-inset py-20 text-center text-neutral-400">
@@ -288,7 +409,7 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ data }) => {
                     transition={{ duration: 0.35, ease: EASE }}
                   >
                     <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.25em] text-[var(--grey-1)]">
-                      {activeService ? `Service 0${active + 1}` : 'Overview'}
+                      {activeService ? `Service ${String(active + 1).padStart(2, '0')}` : 'Overview'}
                     </p>
                     <h3 className="text-xl font-medium tracking-tight text-neutral-900">
                       {activeService?.title ?? 'Full service suite'}
@@ -376,6 +497,9 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ data }) => {
           </Stagger>
         </div>
       </section>
+
+      {/* ---------- FAQs ---------- */}
+      <FaqSection faqs={data.pageFaqs?.services ?? []} title="Prices and practicalities." />
 
       {/* ---------- CTA ---------- */}
       <section className="px-6 py-28">

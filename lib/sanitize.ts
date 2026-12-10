@@ -6,6 +6,8 @@ import {
   Discipline,
   GalleryItem,
   Geo,
+  Faq,
+  PageFaqs,
   PageIntros,
   PortfolioData,
   ProcessStep,
@@ -117,15 +119,7 @@ const service = (item: Dirty): Service => {
     body: str(item.body),
     seoTitle: str(item.seoTitle),
     metaDescription: str(item.metaDescription),
-    faqs: objects(item.faqs)
-      .map((entry, index) => ({
-        id: str(entry.id) || `faq-${index}`,
-        question: str(entry.question),
-        answer: str(entry.answer),
-      }))
-      // A half-filled pair emits a Question with no acceptedAnswer, which is
-      // invalid FAQPage schema. Drop it rather than ship it.
-      .filter((faq) => faq.question && faq.answer),
+    faqs: faqList(item.faqs),
     // Absent means published: services written before this field existed
     // were already live, and silently unpublishing them would be a regression.
     published: bool(item.published, true),
@@ -218,6 +212,24 @@ const contact = (value: unknown): Contact => {
   };
 };
 
+const faqList = (value: unknown): Faq[] =>
+  objects(value)
+    .map((entry, index) => ({
+      id: str(entry.id) || `faq-${index}`,
+      question: str(entry.question),
+      answer: str(entry.answer),
+    }))
+    // A half-filled pair emits a Question with no acceptedAnswer, which is
+    // invalid FAQPage schema. Drop it rather than ship it.
+    .filter((faq) => faq.question && faq.answer);
+
+const pageFaqs = (value: unknown): PageFaqs => {
+  const dirty = (value && typeof value === 'object' ? value : {}) as Dirty;
+  const base = DEFAULT_DATA.pageFaqs;
+  const pick = (key: keyof PageFaqs) => (Array.isArray(dirty[key]) ? faqList(dirty[key]) : base[key]);
+  return { home: pick('home'), services: pick('services'), about: pick('about') };
+};
+
 const pageIntros = (value: unknown): PageIntros => {
   const dirty = (value && typeof value === 'object' ? value : {}) as Dirty;
   const base = DEFAULT_DATA.pageIntros;
@@ -302,6 +314,7 @@ export const sanitizePortfolioData = (input: unknown): PortfolioData => {
     ticker: Array.isArray(dirty.ticker) ? strings(dirty.ticker) : base.ticker,
     disciplines: list<Discipline>(dirty.disciplines, discipline, base.disciplines),
     pageIntros: pageIntros(dirty.pageIntros),
+    pageFaqs: pageFaqs(dirty.pageFaqs),
     seo: seo(dirty.seo),
     projects: list<Project>(dirty.projects, project, base.projects),
     services: list<Service>(dirty.services, service, base.services),

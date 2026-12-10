@@ -237,3 +237,26 @@ describe('sanitize — local SEO fields', () => {
     expect(data.blogCategories).toEqual([]);
   });
 });
+
+describe('sanitize — page FAQs', () => {
+  it('falls back to the bundled FAQs when a stored document predates the field', () => {
+    const result = sanitizePortfolioData({ ...INITIAL_DATA, pageFaqs: undefined });
+    expect(result.pageFaqs.home.length).toBeGreaterThan(0);
+    expect(result.pageFaqs.home).toEqual(DEFAULT_DATA.pageFaqs.home);
+  });
+
+  it('keeps a list the owner emptied, and drops half-filled pairs', () => {
+    const result = sanitizePortfolioData({
+      ...INITIAL_DATA,
+      pageFaqs: { home: [], services: [{ question: 'Price?', answer: '' }, { question: 'Q', answer: 'A' }] },
+    });
+    expect(result.pageFaqs.home).toEqual([]);
+    expect(result.pageFaqs.services).toEqual([{ id: 'faq-1', question: 'Q', answer: 'A' }]);
+    expect(result.pageFaqs.about).toEqual(DEFAULT_DATA.pageFaqs.about);
+  });
+
+  it('adds the price questions to the service FAQs in the seed', () => {
+    const web = INITIAL_DATA.services.find((service) => service.slug === 'web-design');
+    expect(web?.faqs.some((faq) => /cost in Nepal/.test(faq.question))).toBe(true);
+  });
+});

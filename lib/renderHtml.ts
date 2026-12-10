@@ -180,6 +180,7 @@ const bodyFor = (data: PortfolioData, page: ResolvedPage | null): string => {
           'Work',
           linkList((data.projects ?? []).map((project) => ({ href: `/works/${project.slug}`, label: project.title }))),
         ),
+        faqHtml(data.pageFaqs?.home),
         section('Contact', contactBlock(data)),
       ].join('');
     }
@@ -203,6 +204,7 @@ const bodyFor = (data: PortfolioData, page: ResolvedPage | null): string => {
             )
             .join(''),
         ),
+        faqHtml(data.pageFaqs?.about),
         section('Elsewhere', socialLinks(data)),
         linkList([
           { href: '/works', label: 'See the work' },
@@ -236,6 +238,7 @@ const bodyFor = (data: PortfolioData, page: ResolvedPage | null): string => {
             (tier) => `<h3>${text(tier.name)} — ${text(tier.meta)}</h3>${para(tier.desc)}${plainList(tier.points)}`,
           ).join(''),
         ),
+        faqHtml(data.pageFaqs?.services),
         `<p><a href="/contact">Start a project</a></p>`,
       ].join('');
     case 'works':

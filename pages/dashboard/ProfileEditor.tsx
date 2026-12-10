@@ -1,9 +1,10 @@
 import React from 'react';
-import { PortfolioData } from '../../types';
+import { Faq, PortfolioData } from '../../types';
 import Field from '../../components/dashboard/Field';
 import ImageField from '../../components/dashboard/ImageField';
 import ListField from '../../components/dashboard/ListField';
 import SearchPreview from '../../components/dashboard/SearchPreview';
+import { pairsToText, textToPairs } from './CollectionEditor';
 
 const AVAILABILITY = ['available', 'busy', 'vacation'] as const;
 
@@ -164,6 +165,34 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ draft, patch }) => (
             rows={2}
             value={draft.pageIntros[key]}
             onChange={(text) => patch({ pageIntros: { ...draft.pageIntros, [key]: text } })}
+          />
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <p className="mono bracket mb-4 text-[var(--grey-1)]">Page FAQs</p>
+      <div className="grid gap-6">
+        {(
+          [
+            ['home', 'Home page'],
+            ['services', 'Services page'],
+            ['about', 'About page'],
+          ] as const
+        ).map(([key, label]) => (
+          <ListField
+            key={key}
+            label={label}
+            help='One per line as "question | answer". Shown on the page and sent to Google as FAQ schema.'
+            value={pairsToText(draft.pageFaqs[key] as unknown as Array<Record<string, unknown>>, ['question', 'answer'])}
+            onChange={(lines) =>
+              patch({
+                pageFaqs: {
+                  ...draft.pageFaqs,
+                  [key]: textToPairs(lines, ['question', 'answer'], `${key}-faq`) as unknown as Faq[],
+                },
+              })
+            }
           />
         ))}
       </div>

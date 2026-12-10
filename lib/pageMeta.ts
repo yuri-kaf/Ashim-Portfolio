@@ -95,6 +95,7 @@ export const homeMeta = (data: PortfolioData): PageMeta => ({
   // the snippet under the one page that ranks.
   description: describe(data.seo?.description, data.tagline),
   type: 'website',
+  faqs: data.pageFaqs?.home ?? [],
 });
 
 export const aboutMeta = (data: PortfolioData): PageMeta => {
@@ -112,6 +113,7 @@ export const aboutMeta = (data: PortfolioData): PageMeta => {
     description: describe(`${lead} ${clean(data.heroIntro)}`),
     type: 'website',
     profile: true,
+    faqs: data.pageFaqs?.about ?? [],
   };
 };
 
@@ -183,6 +185,7 @@ export const hubMeta = (data: PortfolioData, hub: Hub): PageMeta => {
     ...titles,
     description: describe(description, data.seo?.description),
     type: 'website',
+    ...(hub === 'services' ? { faqs: data.pageFaqs?.services ?? [] } : {}),
   };
 };
 

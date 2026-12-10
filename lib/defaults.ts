@@ -1,4 +1,5 @@
 import { PortfolioData } from '../types.js';
+import { PAGE_FAQS } from '../content/faqs.js';
 
 /**
  * The fallback shape every sanitized document is built against.
@@ -58,6 +59,9 @@ export const DEFAULT_DATA: PortfolioData = {
       items: ['Performance / Paid', 'SEO & Content', 'Social Strategy', 'Analytics & CRO'],
     },
   ],
+  // Used only when a stored document has no pageFaqs key at all (documents
+  // written before the field existed). An emptied list is kept empty.
+  pageFaqs: PAGE_FAQS,
   pageIntros: {
     works:
       'Deep dives into challenging design systems for visionary products — from first principles through to shipped interface.',

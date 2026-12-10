@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import Seo from '../components/Seo';
+import FaqSection from '../components/FaqSection';
 import { homeEyebrow, homeMeta } from '../lib/pageMeta';
 import { indexablePosts } from '../lib/posts';
 import { ownedServices } from '../lib/services';
@@ -740,6 +741,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ data }) => {
       <Services services={services} owned={owned} />
       <Journal posts={posts} />
       <Gallery items={gallery} />
+      <FaqSection faqs={data.pageFaqs?.home ?? []} title="Questions people ask." tone="paper" />
       <Contact social={data.social} contact={data.contact} />
     </div>
   );

@@ -6,6 +6,7 @@ import Seo from '../components/Seo';
 import { serviceMeta } from '../lib/pageMeta';
 import Breadcrumbs from '../components/Breadcrumbs';
 import Markdown from '../components/Markdown';
+import FaqSection from '../components/FaqSection';
 import { PageShell, Reveal, SectionLabel } from '../components/Motion';
 import NotFoundPage from './NotFoundPage';
 import { ownedServices } from '../lib/services';
@@ -91,40 +92,8 @@ const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ data }) => {
         </div>
       </section>
 
-      {/* ---------- FAQs ----------
-           Visible headings and paragraphs, not an accordion that hides the
-           answers behind a click. The FAQPage schema emitted by Seo above is
-           ignored unless the same questions and answers are on the page. */}
-      {faqs.length > 0 && (
-        <section className="border-t border-black/[0.05] bg-white px-6 py-24">
-          <div className="mx-auto max-w-[860px]">
-            <Reveal>
-              <SectionLabel className="mb-10">Questions</SectionLabel>
-            </Reveal>
-
-            <Reveal delay={0.05}>
-              <h2 className="display mb-14 text-4xl text-neutral-900 md:text-6xl">
-                Before you ask.
-              </h2>
-            </Reveal>
-
-            <div className="border-t border-[var(--hairline)]">
-              {faqs.map((faq, index) => (
-                <Reveal key={faq.id} delay={index * 0.06}>
-                  <div className="border-b border-[var(--hairline)] py-10">
-                    <h3 className="mb-4 text-xl font-medium tracking-tight text-neutral-900 md:text-2xl">
-                      {faq.question}
-                    </h3>
-                    <p className="max-w-[680px] text-base font-light leading-[1.85] text-[var(--grey-1)] md:text-lg">
-                      {faq.answer}
-                    </p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* ---------- FAQs ---------- */}
+      <FaqSection faqs={faqs} />
 
       {/* ---------- Further reading ---------- */}
       {reading.length > 0 && (
