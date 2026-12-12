@@ -7,7 +7,7 @@ excerpt: "Fifteen questions to put to any web designer or studio in Nepal before
 categoryId: "design"
 tags: ["web designer in nepal", "hire a web designer", "website quotation", "website requirements checklist", "freelance web designer nepal", "website design company in nepal"]
 readTime: "9 min"
-date: "Dec 20, 2026"
+date: "Dec 27, 2026"
 published: true
 ---
 Most of the website disputes I hear about in Kathmandu don't start with bad design. They start with a quotation that was one line long: "Website design," and a number. Nobody wrote down how many pages there would be, who writes the text, whose name the domain goes in, or what happens when something breaks six months after launch. Both sides filled the gaps with their own assumptions, and the assumptions didn't match.

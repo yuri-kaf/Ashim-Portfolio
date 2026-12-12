@@ -250,7 +250,7 @@ describe('posts', () => {
 describe('markdownToHtml', () => {
   it('renders tables, ordered lists and demoted headings', () => {
     const html = markdownToHtml('# One\n\n| Type | Price |\n|---|---|\n| Site | NPR 1 |\n\n1. First\n2. Second');
-    expect(html).toContain('<h2>One</h2>');
+    expect(html).toContain('<h2 id="one">One</h2>');
     expect(html).toContain('<table><thead><tr><th>Type</th><th>Price</th></tr></thead><tbody><tr><td>Site</td><td>NPR 1</td></tr></tbody></table>');
     expect(html).toContain('<ol><li>First</li><li>Second</li></ol>');
   });

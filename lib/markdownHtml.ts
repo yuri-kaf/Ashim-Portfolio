@@ -12,6 +12,14 @@
  */
 
 import { isMostlyDevanagari } from './lang.js';
+import { slugify } from './slug.js';
+
+/** ` id="..."` from a heading's plain text, matching components/Markdown.tsx. */
+const idAttr = (raw: string): string => {
+  const plain = raw.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*`_]/g, '');
+  const id = slugify(plain);
+  return id ? ` id="${id}"` : '';
+};
 
 /** ` lang="ne"` on a block that is mostly Nepali, nothing otherwise. */
 const langAttr = (raw: string): string => (isMostlyDevanagari(raw) ? ' lang="ne"' : '');
@@ -27,9 +35,33 @@ export const escapeHtml = (value: unknown = ''): string =>
 const safeHref = (href: string): string | null =>
   /^(\/|#|https?:\/\/|mailto:|tel:)/i.test(href) ? href : null;
 
+/** An image source is kept only if it is a site path or http(s). */
+const safeSrc = (src: string): string | null => (/^(\/|https?:\/\/)/i.test(src) ? src : null);
+
+/**
+ * `![alt](src "caption")`, already escaped (so the quotes arrive as &quot;).
+ * Captions are optional.
+ */
+const IMAGE = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;(.*?)&quot;)?\)/g;
+
+const image = (alt: string, src: string): string => {
+  const target = safeSrc(src.replace(/&amp;/g, '&'));
+  return target ? `<img src="${escapeHtml(target)}" alt="${alt}" loading="lazy">` : '';
+};
+
+/** A block that is nothing but one image becomes a figure with its caption. */
+const figure = (escaped: string): string | null => {
+  const match = new RegExp(`^${IMAGE.source}$`).exec(escaped.trim());
+  if (!match) return null;
+  const img = image(match[1], match[2]);
+  if (!img) return '';
+  return `<figure>${img}${match[3] ? `<figcaption>${inline(match[3])}</figcaption>` : ''}</figure>`;
+};
+
 /** Inline Markdown, applied to already-escaped text. */
 export const inline = (escaped: string): string =>
   escaped
+    .replace(IMAGE, (_whole, alt: string, src: string) => image(alt, src))
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, label: string, href: string) => {
       const target = safeHref(href.replace(/&amp;/g, '&'));
       return target ? `<a href="${escapeHtml(target)}">${label}</a>` : label;
@@ -74,9 +106,11 @@ export const markdownToHtml = (markdown = '', demote = 0): string =>
       const heading = /^(#{1,6})\s+(.*)$/.exec(body);
       if (heading && lines.length === 1) {
         const level = Math.min(Math.max(heading[1].length + demote, 2), 6);
-        return `<h${level}${langAttr(heading[2])}>${text(heading[2])}</h${level}>`;
+        return `<h${level}${idAttr(heading[2])}${langAttr(heading[2])}>${text(heading[2])}</h${level}>`;
       }
       if (/^(-{3,}|\*{3,})$/.test(body)) return '<hr>';
+      const fig = lines.length === 1 ? figure(escapeHtml(body)) : null;
+      if (fig !== null) return fig;
       if (lines.length >= 2 && isTableRow(lines[0]) && isTableDivider(lines[1])) {
         return table(lines.filter((line) => line.trim()));
       }
@@ -99,7 +133,7 @@ export const markdownToHtml = (markdown = '', demote = 0): string =>
       // A heading followed directly by its paragraph, with no blank line.
       if (heading) {
         const level = Math.min(Math.max(heading[1].length + demote, 2), 6);
-        return `<h${level}>${text(heading[2])}</h${level}>${markdownToHtml(lines.slice(1).join('\n'), demote)}`;
+        return `<h${level}${idAttr(heading[2])}>${text(heading[2])}</h${level}>${markdownToHtml(lines.slice(1).join('\n'), demote)}`;
       }
       const paragraph = lines.join(' ');
       return `<p${langAttr(paragraph)}>${text(paragraph)}</p>`;

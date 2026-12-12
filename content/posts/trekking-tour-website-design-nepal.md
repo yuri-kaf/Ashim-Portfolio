@@ -7,7 +7,7 @@ excerpt: "What a traveller abroad checks on a Nepali trekking or tour company's 
 categoryId: "nepal-market"
 tags: ["trekking website design nepal", "tour operator website nepal", "travel agency website design", "international payment gateway nepal", "trekking itinerary page", "tourism nepal"]
 readTime: "10 min"
-date: "Dec 23, 2026"
+date: "Dec 30, 2026"
 published: true
 ---
 Think about who is on the other end of a trekking company's website. Someone in another time zone, on their phone, with a dozen tabs open. Every tab is a Kathmandu company offering the same route at roughly the same price, and half of them use a photo of the same mountain at the same sunrise. They've never been to Nepal. They're about to send money to a business they found an hour ago, in a country where they can't walk into the office if something goes wrong.

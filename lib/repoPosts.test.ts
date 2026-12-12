@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { INITIAL_DATA } from '../constants';
@@ -73,8 +75,19 @@ describe('each repo post', () => {
         expect(entry.content).toMatch(/\]\(\/contact\)/);
       });
 
+      it('only uses images that exist in public/', () => {
+        const images = [...entry.content.matchAll(/!\[[^\]]*\]\((\/[^)\s]+)/g)].map((match) => match[1]);
+        if (entry.image?.startsWith('/')) images.push(entry.image);
+        for (const src of images) {
+          expect(existsSync(join(process.cwd(), 'public', src)), `${entry.slug} → ${src}`).toBe(true);
+        }
+      });
+
       it('only links to pages that exist here', () => {
-        const internal = [...entry.content.matchAll(/\]\((\/[^)\s#?]*)/g)].map((match) => match[1]);
+        // Images live under public/, not the router, so they are checked separately.
+        const internal = [...entry.content.replace(/!\[[^\]]*\]\([^)]*\)/g, '').matchAll(/\]\((\/[^)\s#?]*)/g)].map(
+          (match) => match[1],
+        );
         for (const path of internal) {
           expect(resolvePage(data, path), `${entry.slug} → ${path}`).not.toBeNull();
         }
